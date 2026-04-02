@@ -1,0 +1,94 @@
+<!DOCTYPE html><html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Escape Room ULTRA - Administração</title>
+<style>
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#020617;color:#e2e8f0;display:flex;flex-direction:column;align-items:center}
+  header{width:100%;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #0ea5e9}
+  .pill{padding:6px 10px;border-radius:999px;background:#0ea5e922;margin-left:8px}
+  #app{max-width:720px;width:92%;margin:20px auto}
+  .card{background:#020617;border:1px solid #0ea5e9;border-radius:18px;padding:22px;box-shadow:0 0 30px #0ea5e955;animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  h1{font-size:20px;margin:0}
+  h2{font-size:18px}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  button{cursor:pointer;border:none;border-radius:12px;padding:12px 10px;background:#0ea5e9;color:#001018;font-weight:bold;transition:.2s}
+  button:hover{transform:scale(1.03);box-shadow:0 0 10px #0ea5e9}
+  .inputRow{display:flex;gap:10px;margin-top:14px}
+  input{flex:1;padding:12px;border-radius:12px;border:1px solid #0ea5e9;background:#001018;color:#e2e8f0}
+  .center{text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔐 Escape Room ULTRA</h1>
+  <div>
+    <span class="pill">⏱️ <b id="timer">60</b>s</span>
+    <span class="pill">⭐ <b id="score">0</b></span>
+  </div>
+</header><div id="app"></div><script>
+let etapa = 0;
+let tempo = 60;
+let score = 0;
+let timerInterval;
+
+const fases = [
+  {q:"Missão 1: Tarefas repetitivas e controle extremo. Teoria?", o:["Relações Humanas","Administração Científica","Ágil","Liderança"], r:1, code:"1911"},
+  {q:"Missão 2: SWOT – qual é ameaça?", o:["Equipe motivada","Crise econômica","Boa liderança","Inovação"], r:1, code:"B"},
+  {q:"Missão 3: Bate metas, mas desperdiça recursos.", o:["Eficiente","Eficaz","Efetivo","Ineficiente"], r:1, code:"EFICAZ"},
+  {q:"Missão 4: Não avalia resultados. Falha no PDCA?", o:["Plan","Do","Check","Act"], r:2, code:"CHECK"},
+  {q:"Missão 5: Manipulação de dados.", o:["Ignorar","Recompensar","Investigar","Transferir"], r:2, code:"ETICA"},
+  {q:"Missão Final: Tudo ok, mas sem resultado.", o:["Eficiência","Estratégia errada","Controle","Produtividade"], r:1, code:"REAL"}
+];
+
+function startTimer(){
+  clearInterval(timerInterval);
+  tempo = 60;
+  document.getElementById('timer').innerText = tempo;
+  timerInterval = setInterval(()=>{
+    tempo--;
+    document.getElementById('timer').innerText = tempo;
+    if(tempo<=0){
+      clearInterval(timerInterval);
+      alert('⏰ Tempo esgotado!');
+      carregarFase();
+    }
+  },1000);
+}
+
+function carregarFase(){
+  startTimer();
+  const fase = fases[etapa];
+  const app = document.getElementById('app');
+  app.innerHTML = `<div class='card'><h2>${fase.q}</h2><div class='opts'></div></div>`;
+  const optsDiv = app.querySelector('.opts');
+
+  fase.o.forEach((op,i)=>{
+    const btn = document.createElement('button');
+    btn.innerText = op;
+    btn.onclick = ()=>verificar(i);
+    optsDiv.appendChild(btn);
+  });
+}
+
+function verificar(i){
+  if(i === fases[etapa].r){
+    score += 100 + tempo;
+    document.getElementById('score').innerText = score;
+    etapa++;
+    if(etapa < fases.length){
+      carregarFase();
+    } else {
+      document.getElementById('app').innerHTML = `<div class='card center'><h2>🎉 Você salvou a empresa!</h2><p>Pontuação: ${score}</p></div>`;
+    }
+  } else {
+    score -= 30;
+    document.getElementById('score').innerText = score;
+    alert('❌ Errado!');
+  }
+}
+
+carregarFase();
+</script></body>
+</html>
